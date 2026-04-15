@@ -6,7 +6,6 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import flowLimit from "express-flowlimit"
 
-
 import uploadRoutes from './routes/upload.js'
 import authRoutes from './routes/auth.js'
 import userRoutes from './routes/user.js'
@@ -63,6 +62,7 @@ app.use('/api/v1/cashbook', cashbookRoutes)
 app.use('/api/v1/refund', refundRoutes)
 app.use('/api/v1/voucher', voucherRoutes)
 app.use('/api/v1/deduction', deductionRoutes)
+// TODO: fix typo
 app.use('/api/v1/trasncript', transcriptRoutes)
 
 app.get('/', (req, res) => {
