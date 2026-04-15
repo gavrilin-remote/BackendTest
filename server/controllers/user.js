@@ -108,6 +108,7 @@ export const getEmployees = async (req, res, next) => {
 export const createClient = async (req, res, next) => {
     try {
 
+        // TODO: check unique username
         const findedUser = await User.findOne({ email: req.body.email })
         if (Boolean(findedUser)) return next(createError(400, 'Email already exist'))
 
@@ -121,6 +122,7 @@ export const createClient = async (req, res, next) => {
 export const createEmployee = async (req, res, next) => {
     try {
 
+        // TODO: check unique email
         const findedUser = await User.findOne({ username: req.body.username })
         if (Boolean(findedUser)) return next(createError(400, 'Username already exist'))
 
@@ -146,6 +148,48 @@ export const updateRole = async (req, res, next) => {
 
         const updatedUser = await User.findByIdAndUpdate(userId, { role }, { new: true })
         res.status(200).json({ reuslt: updatedUser, message: 'Role updated successfully', success: true })
+
+    } catch (err) {
+        next(createError(500, err.message))
+    }
+}
+
+export const updateUser = async (req, res, next) => {
+    try {
+        const { userId } = req.params
+        const { firstName, lastName, city, phone, CNIC, email, username } = req.body
+
+        const existingUser = await User.findById(userId)
+        if (!existingUser) return next(createError(401, 'User not exist'));
+
+        if(email){
+            const isEmailTaken = !!(await User.exists({email}));
+
+            if(isEmailTaken) return next(createError(400, 'Email already taken'));
+        }
+
+        if(username){
+            const isUsernameTaken = !!(await User.exists({username}));
+
+            if(isUsernameTaken) return next(createError(400, 'Username already taken'));
+        }
+
+        let password = req.body.password ? await bcrypt.hash(req.body.password, 12) : undefined;
+
+        // @dev undefined values will not override existing values
+        const updatedUser = await User.findByIdAndUpdate(userId, {
+            firstName,
+            lastName,
+            city,
+            phone,
+            CNIC,
+            password,
+            username,
+            email
+        }, { new: true });
+
+        // TODO: password should be removed before sending
+        res.status(200).json({ result: updatedUser, message: 'User updated successfully', success: true })
 
     } catch (err) {
         next(createError(500, err.message))
