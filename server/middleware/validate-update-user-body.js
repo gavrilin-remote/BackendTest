@@ -6,7 +6,7 @@ export function validateUpdateUserBody(
     res,
     next
 ) {
-    // @dev password is required since route is perform password hashing
+    // @dev not require any fields for user update
     const result = validateAndParseUserData(req.body, []);
 
     if (!result.success) {
